@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Image, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, Image, FlatList, ActivityIndicator, TextInput, StyleSheet } from 'react-native';
 
 // Varyant c: Dolar ile ilk 30 coin
 const API_URL =
@@ -9,6 +9,7 @@ export default function ListeScreen() {
   const [coinler, setCoinler] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState(null);
+  const [arama, setArama] = useState('');
 
   // Boş bağımlılık dizisi: ekran ilk açıldığında yalnızca bir kez çalışır
   // (CoinGecko'nun istek sınırı yüzünden sürekli yenilemiyoruz)
@@ -39,19 +40,32 @@ export default function ListeScreen() {
     );
   }
 
+  // Arama büyük/küçük harfe duyarsız: iki tarafı da küçük harfe çeviriyoruz
+  const filtreli = coinler.filter((coin) =>
+    coin.name.toLowerCase().includes(arama.toLowerCase())
+  );
+
   return (
-    <FlatList
-      data={coinler}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item }) => (
-        <View style={styles.satir}>
-          <Text style={styles.sira}>{item.market_cap_rank}</Text>
-          <Image source={{ uri: item.image }} style={styles.logo} />
-          <Text style={styles.isim}>{item.name}</Text>
-          <Text style={styles.fiyat}>${item.current_price.toLocaleString('tr-TR')}</Text>
-        </View>
-      )}
-    />
+    <View style={{ flex: 1 }}>
+      <TextInput
+        style={styles.arama}
+        placeholder="Coin ara..."
+        value={arama}
+        onChangeText={setArama}
+      />
+      <FlatList
+        data={filtreli}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <View style={styles.satir}>
+            <Text style={styles.sira}>{item.market_cap_rank}</Text>
+            <Image source={{ uri: item.image }} style={styles.logo} />
+            <Text style={styles.isim}>{item.name}</Text>
+            <Text style={styles.fiyat}>${item.current_price.toLocaleString('tr-TR')}</Text>
+          </View>
+        )}
+      />
+    </View>
   );
 }
 
@@ -68,4 +82,11 @@ const styles = StyleSheet.create({
   logo: { width: 32, height: 32, marginRight: 12 },
   isim: { flex: 1, fontSize: 16 },
   fiyat: { fontSize: 16, fontWeight: 'bold' },
+  arama: {
+    margin: 12,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+  },
 });
