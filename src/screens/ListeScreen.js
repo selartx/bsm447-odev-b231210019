@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Image, FlatList, ActivityIndicator, TextInput, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  FlatList,
+  ActivityIndicator,
+  TextInput,
+  Pressable,
+  StyleSheet,
+} from 'react-native';
 
 // Varyant c: Dolar ile ilk 30 coin
 const API_URL =
   'https://api.coingecko.com/api/v3/coins/markets?per_page=30&vs_currency=usd&page=1';
 
-export default function ListeScreen() {
+export default function ListeScreen({ navigation }) {
   const [coinler, setCoinler] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState(null);
@@ -57,12 +66,16 @@ export default function ListeScreen() {
         data={filtreli}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View style={styles.satir}>
+          // Dokununca Detay açılır, coin'in tamamı parametre olarak gönderilir
+          <Pressable
+            style={styles.satir}
+            onPress={() => navigation.navigate('Detay', { coin: item })}
+          >
             <Text style={styles.sira}>{item.market_cap_rank}</Text>
             <Image source={{ uri: item.image }} style={styles.logo} />
             <Text style={styles.isim}>{item.name}</Text>
             <Text style={styles.fiyat}>${item.current_price.toLocaleString('tr-TR')}</Text>
-          </View>
+          </Pressable>
         )}
       />
     </View>

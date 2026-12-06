@@ -27,7 +27,11 @@ export default function App() {
       <StatusBar style="auto" />
       <Stack.Navigator>
         <Stack.Screen name="Sekmeler" component={Sekmeler} options={{ headerShown: false }} />
-        <Stack.Screen name="Detay" component={DetayScreen} />
+        <Stack.Screen
+          name="Detay"
+          component={DetayScreen}
+          options={({ route }) => ({ title: route.params.coin.name })}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
