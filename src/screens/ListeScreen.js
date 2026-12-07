@@ -9,6 +9,7 @@ import {
   Pressable,
   StyleSheet,
 } from 'react-native';
+import { fiyatYaz } from '../utils/bicim';
 
 // Varyant c: Dolar ile ilk 30 coin
 const API_URL =
@@ -74,7 +75,7 @@ export default function ListeScreen({ navigation }) {
             <Text style={styles.sira}>{item.market_cap_rank}</Text>
             <Image source={{ uri: item.image }} style={styles.logo} />
             <Text style={styles.isim}>{item.name}</Text>
-            <Text style={styles.fiyat}>${item.current_price.toLocaleString('tr-TR')}</Text>
+            <Text style={styles.fiyat}>{fiyatYaz(item.current_price)}</Text>
           </Pressable>
         )}
       />

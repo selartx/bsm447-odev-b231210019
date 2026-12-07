@@ -1,30 +1,40 @@
 import { View, Text, Image, StyleSheet } from 'react-native';
+import { fiyatYaz, kisalt } from '../utils/bicim';
 
 // Seçilen coin, Liste ekranından navigasyon parametresiyle geliyor (global değişken yok)
 export default function DetayScreen({ route }) {
   const { coin } = route.params;
 
+  // 24 saatlik değişim pozitifse yeşil ▲, negatifse kırmızı ▼
+  const degisim = coin.price_change_percentage_24h;
+  const artti = degisim >= 0;
+  const degisimYazi = (artti ? '▲ %' : '▼ %') + Math.abs(degisim).toFixed(2);
+
   return (
     <View style={styles.container}>
       <Image source={{ uri: coin.image }} style={styles.logo} />
       <Text style={styles.baslik}>{coin.name}</Text>
-      <Text style={styles.fiyat}>${coin.current_price}</Text>
+      <Text style={styles.fiyat}>{fiyatYaz(coin.current_price)}</Text>
 
-      <Satir etiket="24s en yüksek" deger={'$' + coin.high_24h} />
-      <Satir etiket="24s en düşük" deger={'$' + coin.low_24h} />
-      <Satir etiket="24s değişim" deger={'%' + coin.price_change_percentage_24h} />
-      <Satir etiket="Piyasa değeri" deger={'$' + coin.market_cap} />
-      <Satir etiket="Hacim (24s)" deger={'$' + coin.total_volume} />
+      <Satir etiket="24s en yüksek" deger={fiyatYaz(coin.high_24h)} />
+      <Satir etiket="24s en düşük" deger={fiyatYaz(coin.low_24h)} />
+      <Satir
+        etiket="24s değişim"
+        deger={degisimYazi}
+        renk={artti ? 'green' : 'red'}
+      />
+      <Satir etiket="Piyasa değeri" deger={kisalt(coin.market_cap)} />
+      <Satir etiket="Hacim (24s)" deger={kisalt(coin.total_volume)} />
     </View>
   );
 }
 
 // Etiket solda, değer sağda olan tek bir bilgi satırı
-function Satir({ etiket, deger }) {
+function Satir({ etiket, deger, renk }) {
   return (
     <View style={styles.satir}>
       <Text style={styles.etiket}>{etiket}</Text>
-      <Text style={styles.deger}>{deger}</Text>
+      <Text style={[styles.deger, renk && { color: renk }]}>{deger}</Text>
     </View>
   );
 }
