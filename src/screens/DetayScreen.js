@@ -1,9 +1,30 @@
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import { fiyatYaz, kisalt } from '../utils/bicim';
+import { kayitlariGetir, kaydet, kayittanCikar } from '../utils/kayitlar';
 
 // Seçilen coin, Liste ekranından navigasyon parametresiyle geliyor (global değişken yok)
 export default function DetayScreen({ route }) {
   const { coin } = route.params;
+  const [kayitli, setKayitli] = useState(false);
+
+  // Ekran açılınca bu coin daha önce kaydedilmiş mi diye bakıyoruz
+  useEffect(() => {
+    kayitlariGetir().then((liste) => {
+      setKayitli(liste.some((c) => c.id === coin.id));
+    });
+  }, [coin.id]);
+
+  // Düğmeye basınca kayıtlıysa çıkar, değilse kaydet
+  async function dugmeyeBasildi() {
+    if (kayitli) {
+      await kayittanCikar(coin.id);
+      setKayitli(false);
+    } else {
+      await kaydet(coin);
+      setKayitli(true);
+    }
+  }
 
   // 24 saatlik değişim pozitifse yeşil ▲, negatifse kırmızı ▼
   const degisim = coin.price_change_percentage_24h;
@@ -25,6 +46,15 @@ export default function DetayScreen({ route }) {
       />
       <Satir etiket="Piyasa değeri" deger={kisalt(coin.market_cap)} />
       <Satir etiket="Hacim (24s)" deger={kisalt(coin.total_volume)} />
+
+      <Pressable
+        style={[styles.dugme, kayitli && styles.dugmeCikar]}
+        onPress={dugmeyeBasildi}
+      >
+        <Text style={styles.dugmeYazi}>
+          {kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -54,4 +84,13 @@ const styles = StyleSheet.create({
   },
   etiket: { color: '#666' },
   deger: { fontWeight: 'bold' },
+  dugme: {
+    marginTop: 24,
+    backgroundColor: '#2e7d32',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+  },
+  dugmeCikar: { backgroundColor: '#c62828' },
+  dugmeYazi: { color: 'white', fontWeight: 'bold', fontSize: 16 },
 });
