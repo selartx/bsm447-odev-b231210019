@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import { fiyatYaz, kisalt } from '../utils/bicim';
 import { kayitlariGetir, kaydet, kayittanCikar } from '../utils/kayitlar';
+import { silmeOnayi } from '../utils/onay';
 
 // Seçilen coin, Liste ekranından navigasyon parametresiyle geliyor (global değişken yok)
 export default function DetayScreen({ route }) {
@@ -15,11 +16,13 @@ export default function DetayScreen({ route }) {
     });
   }, [coin.id]);
 
-  // Düğmeye basınca kayıtlıysa çıkar, değilse kaydet
+  // Düğmeye basınca kayıtlıysa önce onay sorulur, değilse kaydedilir
   async function dugmeyeBasildi() {
     if (kayitli) {
-      await kayittanCikar(coin.id);
-      setKayitli(false);
+      silmeOnayi(coin.name, async () => {
+        await kayittanCikar(coin.id);
+        setKayitli(false);
+      });
     } else {
       await kaydet(coin);
       setKayitli(true);

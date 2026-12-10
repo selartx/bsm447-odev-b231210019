@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react';
 import { View, Text, Image, FlatList, Pressable, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { fiyatYaz } from '../utils/bicim';
-import { kayitlariGetir } from '../utils/kayitlar';
+import { kayitlariGetir, kayittanCikar } from '../utils/kayitlar';
+import { silmeOnayi } from '../utils/onay';
 
 export default function KaydedilenlerScreen({ navigation }) {
   const [kayitlar, setKayitlar] = useState([]);
@@ -15,6 +16,14 @@ export default function KaydedilenlerScreen({ navigation }) {
       kayitlariGetir().then(setKayitlar);
     }, [])
   );
+
+  // Satırdaki "Sil"e basılınca onay sorulur; "Çıkar" denirse liste yenilenir
+  function sil(coin) {
+    silmeOnayi(coin.name, async () => {
+      await kayittanCikar(coin.id);
+      setKayitlar(await kayitlariGetir());
+    });
+  }
 
   if (kayitlar.length === 0) {
     return (
@@ -36,6 +45,9 @@ export default function KaydedilenlerScreen({ navigation }) {
           <Image source={{ uri: item.image }} style={styles.logo} />
           <Text style={styles.isim}>{item.name}</Text>
           <Text style={styles.fiyat}>{fiyatYaz(item.current_price)}</Text>
+          <Pressable style={styles.sil} onPress={() => sil(item)}>
+            <Text style={styles.silYazi}>Sil</Text>
+          </Pressable>
         </Pressable>
       )}
     />
@@ -55,4 +67,12 @@ const styles = StyleSheet.create({
   logo: { width: 32, height: 32, marginRight: 12 },
   isim: { flex: 1, fontSize: 16 },
   fiyat: { fontSize: 16, fontWeight: 'bold' },
+  sil: {
+    marginLeft: 12,
+    backgroundColor: '#c62828',
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 6,
+  },
+  silYazi: { color: 'white', fontWeight: 'bold' },
 });
