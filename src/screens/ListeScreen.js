@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   View,
   Text,
-  Image,
   FlatList,
   ActivityIndicator,
   TextInput,
@@ -10,6 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { fiyatYaz } from '../utils/bicim';
+import CoinLogo from '../components/CoinLogo';
 
 // Varyant c: Dolar ile ilk 30 coin
 const API_URL =
@@ -56,26 +56,44 @@ export default function ListeScreen({ navigation }) {
   );
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.ekran}>
       <TextInput
         style={styles.arama}
         placeholder="Coin ara..."
+        placeholderTextColor="#999"
         value={arama}
         onChangeText={setArama}
       />
       <FlatList
         data={filtreli}
         keyExtractor={(item) => item.id}
+        contentContainerStyle={{ paddingBottom: 12 }}
         renderItem={({ item }) => (
           // Dokununca Detay açılır, coin'in tamamı parametre olarak gönderilir
           <Pressable
-            style={styles.satir}
+            style={styles.kart}
             onPress={() => navigation.navigate('Detay', { coin: item })}
           >
             <Text style={styles.sira}>{item.market_cap_rank}</Text>
-            <Image source={{ uri: item.image }} style={styles.logo} />
-            <Text style={styles.isim}>{item.name}</Text>
-            <Text style={styles.fiyat}>{fiyatYaz(item.current_price)}</Text>
+            <View style={styles.logo}>
+              <CoinLogo coin={item} boyut={40} />
+            </View>
+            <View style={styles.orta2}>
+              <Text style={styles.isim}>{item.name}</Text>
+              <Text style={styles.sembol}>{item.symbol.toUpperCase()}</Text>
+            </View>
+            <View style={styles.sag}>
+              <Text style={styles.fiyat}>{fiyatYaz(item.current_price)}</Text>
+              <Text
+                style={[
+                  styles.degisim,
+                  { color: item.price_change_percentage_24h >= 0 ? '#2e7d32' : '#c62828' },
+                ]}
+              >
+                {item.price_change_percentage_24h >= 0 ? '▲' : '▼'}{' '}
+                %{Math.abs(item.price_change_percentage_24h).toFixed(2).replace('.', ',')}
+              </Text>
+            </View>
           </Pressable>
         )}
       />
@@ -84,23 +102,38 @@ export default function ListeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  ekran: { flex: 1, backgroundColor: '#f2f4f8' },
   orta: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  satir: {
+  // Her coin beyaz, köşeleri yuvarlak, hafif gölgeli bir kart
+  kart: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: 'white',
+    marginHorizontal: 12,
+    marginTop: 8,
     padding: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderRadius: 12,
+    elevation: 2, // Android gölgesi
+    shadowColor: '#000', // iOS gölgesi
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
   },
-  sira: { width: 30, color: '#888' },
-  logo: { width: 32, height: 32, marginRight: 12 },
-  isim: { flex: 1, fontSize: 16 },
-  fiyat: { fontSize: 16, fontWeight: 'bold' },
+  sira: { width: 26, color: '#999', fontSize: 13 },
+  logo: { marginRight: 12 },
+  orta2: { flex: 1 },
+  isim: { fontSize: 16, fontWeight: '600', color: '#1a1a1a' },
+  sembol: { fontSize: 13, color: '#888', marginTop: 2 },
+  sag: { alignItems: 'flex-end' },
+  fiyat: { fontSize: 16, fontWeight: 'bold', color: '#1a1a1a' },
+  degisim: { fontSize: 13, marginTop: 2, fontWeight: '600' },
   arama: {
-    margin: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
+    marginHorizontal: 12,
+    marginTop: 12,
+    marginBottom: 4,
+    padding: 12,
+    backgroundColor: 'white',
+    borderRadius: 12,
+    fontSize: 16,
   },
 });

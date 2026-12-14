@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { fiyatYaz, kisalt } from '../utils/bicim';
 import { kayitlariGetir, kaydet, kayittanCikar } from '../utils/kayitlar';
 import { silmeOnayi } from '../utils/onay';
+import CoinLogo from '../components/CoinLogo';
 
 // Seçilen coin, Liste ekranından navigasyon parametresiyle geliyor (global değişken yok)
 export default function DetayScreen({ route }) {
@@ -32,11 +33,13 @@ export default function DetayScreen({ route }) {
   // 24 saatlik değişim pozitifse yeşil ▲, negatifse kırmızı ▼
   const degisim = coin.price_change_percentage_24h;
   const artti = degisim >= 0;
-  const degisimYazi = (artti ? '▲ %' : '▼ %') + Math.abs(degisim).toFixed(2);
+  const degisimYazi = (artti ? '▲ %' : '▼ %') + Math.abs(degisim).toFixed(2).replace('.', ',');
 
   return (
     <View style={styles.container}>
-      <Image source={{ uri: coin.image }} style={styles.logo} />
+      <View style={styles.logo}>
+        <CoinLogo coin={coin} boyut={80} />
+      </View>
       <Text style={styles.baslik}>{coin.name}</Text>
       <Text style={styles.fiyat}>{fiyatYaz(coin.current_price)}</Text>
 
@@ -74,7 +77,7 @@ function Satir({ etiket, deger, renk }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, alignItems: 'center' },
-  logo: { width: 80, height: 80, marginBottom: 12 },
+  logo: { marginBottom: 12 },
   baslik: { fontSize: 24, fontWeight: 'bold' },
   fiyat: { fontSize: 20, marginBottom: 20 },
   satir: {

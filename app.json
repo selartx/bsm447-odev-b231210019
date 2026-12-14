@@ -21,10 +21,13 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#121C33"
-    }
+    "extra": {
+      "eas": {
+        "projectId": "0dd12234-cb16-4807-93c4-c75a03fdff08"
+      }
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
   }
 }

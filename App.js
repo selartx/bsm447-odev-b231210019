@@ -1,6 +1,7 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Text } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
 import ListeScreen from './src/screens/ListeScreen';
@@ -14,8 +15,21 @@ const Tab = createBottomTabNavigator();
 function Sekmeler() {
   return (
     <Tab.Navigator>
-      <Tab.Screen name="Liste" component={ListeScreen} options={{ title: 'Kripto Paralar' }} />
-      <Tab.Screen name="Kaydedilenler" component={KaydedilenlerScreen} />
+      <Tab.Screen
+        name="Liste"
+        component={ListeScreen}
+        options={{
+          title: 'Kripto Paralar',
+          tabBarIcon: () => <Text style={{ fontSize: 20 }}>📈</Text>,
+        }}
+      />
+      <Tab.Screen
+        name="Kaydedilenler"
+        component={KaydedilenlerScreen}
+        options={{
+          tabBarIcon: () => <Text style={{ fontSize: 20 }}>⭐</Text>,
+        }}
+      />
     </Tab.Navigator>
   );
 }

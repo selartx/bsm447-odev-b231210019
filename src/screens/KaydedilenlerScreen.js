@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react';
-import { View, Text, Image, FlatList, Pressable, StyleSheet } from 'react-native';
+import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { fiyatYaz } from '../utils/bicim';
 import { kayitlariGetir, kayittanCikar } from '../utils/kayitlar';
 import { silmeOnayi } from '../utils/onay';
+import CoinLogo from '../components/CoinLogo';
 
 export default function KaydedilenlerScreen({ navigation }) {
   const [kayitlar, setKayitlar] = useState([]);
@@ -42,7 +43,9 @@ export default function KaydedilenlerScreen({ navigation }) {
           style={styles.satir}
           onPress={() => navigation.navigate('Detay', { coin: item })}
         >
-          <Image source={{ uri: item.image }} style={styles.logo} />
+          <View style={styles.logo}>
+            <CoinLogo coin={item} boyut={32} />
+          </View>
           <Text style={styles.isim}>{item.name}</Text>
           <Text style={styles.fiyat}>{fiyatYaz(item.current_price)}</Text>
           <Pressable style={styles.sil} onPress={() => sil(item)}>
@@ -64,7 +67,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
   },
-  logo: { width: 32, height: 32, marginRight: 12 },
+  logo: { marginRight: 12 },
   isim: { flex: 1, fontSize: 16 },
   fiyat: { fontSize: 16, fontWeight: 'bold' },
   sil: {
