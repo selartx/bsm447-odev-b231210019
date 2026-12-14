@@ -51,5 +51,6 @@ APK: `eas build -p android --profile preview`
 
 ## Bağlantılar
 
-- **APK:** APK_BAGLANTISI
+- **APK:** [Kripto Takip v1.0.0 (Android)](https://github.com/selartx/bsm447-odev-b231210019/releases/download/v1.0.0/application-1aa83c70-4580-4181-8eab-a36157537786.apk)  
+  Tüm sürümler: [GitHub Releases](https://github.com/selartx/bsm447-odev-b231210019/releases)
 - **Ekran kaydı (≤ 1 dk):** EKRAN_KAYDI_BAGLANTISI
