@@ -5,19 +5,17 @@ import { kayitlariGetir, kaydet, kayittanCikar } from '../utils/kayitlar';
 import { silmeOnayi } from '../utils/onay';
 import CoinLogo from '../components/CoinLogo';
 
-// Seçilen coin, Liste ekranından navigasyon parametresiyle geliyor (global değişken yok)
 export default function DetayScreen({ route }) {
   const { coin } = route.params;
   const [kayitli, setKayitli] = useState(false);
 
-  // Ekran açılınca bu coin daha önce kaydedilmiş mi diye bakıyoruz
+  // kayıtlı mı kontrol et
   useEffect(() => {
     kayitlariGetir().then((liste) => {
       setKayitli(liste.some((c) => c.id === coin.id));
     });
   }, [coin.id]);
 
-  // Düğmeye basınca kayıtlıysa önce onay sorulur, değilse kaydedilir
   async function dugmeyeBasildi() {
     if (kayitli) {
       silmeOnayi(coin.name, async () => {
@@ -30,7 +28,6 @@ export default function DetayScreen({ route }) {
     }
   }
 
-  // 24 saatlik değişim pozitifse yeşil ▲, negatifse kırmızı ▼
   const degisim = coin.price_change_percentage_24h;
   const artti = degisim >= 0;
   const degisimYazi = (artti ? '▲ %' : '▼ %') + Math.abs(degisim).toFixed(2).replace('.', ',');
@@ -65,7 +62,6 @@ export default function DetayScreen({ route }) {
   );
 }
 
-// Etiket solda, değer sağda olan tek bir bilgi satırı
 function Satir({ etiket, deger, renk }) {
   return (
     <View style={styles.satir}>

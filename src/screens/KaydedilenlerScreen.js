@@ -9,16 +9,13 @@ import CoinLogo from '../components/CoinLogo';
 export default function KaydedilenlerScreen({ navigation }) {
   const [kayitlar, setKayitlar] = useState([]);
 
-  // Sekmeye her geçildiğinde kayıtları AsyncStorage'dan yeniden okuyoruz.
-  // useEffect yetmez: sekme ekranı bir kez açılır ve açık kalır,
-  // Detay'da yapılan kaydet/çıkar işlemleri burada görünmez.
+  // sekmeye her gelindiğinde yeniden oku
   useFocusEffect(
     useCallback(() => {
       kayitlariGetir().then(setKayitlar);
     }, [])
   );
 
-  // Satırdaki "Sil"e basılınca onay sorulur; "Çıkar" denirse liste yenilenir
   function sil(coin) {
     silmeOnayi(coin.name, async () => {
       await kayittanCikar(coin.id);

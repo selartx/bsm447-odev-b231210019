@@ -11,7 +11,6 @@ import {
 import { fiyatYaz } from '../utils/bicim';
 import CoinLogo from '../components/CoinLogo';
 
-// Varyant c: Dolar ile ilk 30 coin
 const API_URL =
   'https://api.coingecko.com/api/v3/coins/markets?per_page=30&vs_currency=usd&page=1';
 
@@ -21,8 +20,7 @@ export default function ListeScreen({ navigation }) {
   const [hata, setHata] = useState(null);
   const [arama, setArama] = useState('');
 
-  // Boş bağımlılık dizisi: ekran ilk açıldığında yalnızca bir kez çalışır
-  // (CoinGecko'nun istek sınırı yüzünden sürekli yenilemiyoruz)
+  // sadece açılışta bir kez çek
   useEffect(() => {
     fetch(API_URL)
       .then((cevap) => {
@@ -50,7 +48,6 @@ export default function ListeScreen({ navigation }) {
     );
   }
 
-  // Arama büyük/küçük harfe duyarsız: iki tarafı da küçük harfe çeviriyoruz
   const filtreli = coinler.filter((coin) =>
     coin.name.toLowerCase().includes(arama.toLowerCase())
   );
@@ -69,7 +66,6 @@ export default function ListeScreen({ navigation }) {
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ paddingBottom: 12 }}
         renderItem={({ item }) => (
-          // Dokununca Detay açılır, coin'in tamamı parametre olarak gönderilir
           <Pressable
             style={styles.kart}
             onPress={() => navigation.navigate('Detay', { coin: item })}
@@ -104,7 +100,6 @@ export default function ListeScreen({ navigation }) {
 const styles = StyleSheet.create({
   ekran: { flex: 1, backgroundColor: '#f2f4f8' },
   orta: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  // Her coin beyaz, köşeleri yuvarlak, hafif gölgeli bir kart
   kart: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -113,8 +108,8 @@ const styles = StyleSheet.create({
     marginTop: 8,
     padding: 12,
     borderRadius: 12,
-    elevation: 2, // Android gölgesi
-    shadowColor: '#000', // iOS gölgesi
+    elevation: 2,
+    shadowColor: '#000',
     shadowOpacity: 0.08,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
